@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script src="/theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nomad Investment Partnership Letters | Kenan Sakarcan</title>
+<meta name="description" content="The collected Nomad Investment Partnership letters by Nick Sleep and Qais Zakaria, with a reader that loads only when you ask.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap">
+<link rel="stylesheet" href="../../pages.css">
+<link rel="stylesheet" href="/theme.css">
+<style>
+  .page.reader { max-width: calc(760px + 32px); }
+  .reader .intro { max-width: 432px; display: grid; gap: 10px; }
+  .reader .intro p { margin: 0; }
+  .reader .by { color: var(--muted); }
+  .viewer {
+    border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+    background: var(--chip); display: grid; place-items: center; text-align: center;
+  }
+  .viewer.loaded { height: min(82vh, 980px); min-height: 360px; display: block; }
+  .viewer iframe { width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+  .viewer .start { display: grid; gap: 10px; justify-items: center; padding: 36px 24px; }
+  .viewer .note { color: var(--muted); font-size: 12px; margin: 0; }
+  .btn {
+    font: inherit; color: var(--bg); background: var(--fg); border: 0; border-radius: 6px;
+    padding: 8px 14px; cursor: pointer; text-decoration: none;
+  }
+  .btn:hover { opacity: .85; }
+  .btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .links { display: flex; gap: 16px; color: var(--muted); }
+  .links a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+  .links a:hover { color: var(--fg); }
+</style>
+</head>
+<body>
+<main class="page reader">
+  <header>
+    <a class="back" href="../">&larr; Reads</a>
+    <h1>Nomad Investment Partnership Letters</h1>
+  </header>
+
+  <div class="intro">
+    <p class="by">Nick Sleep &amp; Qais Zakaria &middot; 2001&ndash;2014</p>
+    <p>The complete letters from the Nomad Investment Partnership, the fund Nick Sleep and Qais Zakaria ran for thirteen years before returning the money to their investors. They are best known for the idea of scale economies shared and for owning Costco and Amazon for the long haul.</p>
+  </div>
+
+  <div class="viewer" id="viewer">
+    <div class="start">
+      <button class="btn" type="button" id="read">Read the letters</button>
+      <p class="note">4.1&nbsp;MB PDF &middot; nothing downloads until you press Read</p>
+    </div>
+  </div>
+
+  <p class="links">
+    <a href="https://igyfoundation.org.uk/wp-content/uploads/2021/03/Full_Collection_Nomad_Letters_.pdf" target="_blank" rel="noopener">Open the PDF in a new tab</a>
+    <span>Hosted by the IGY Foundation</span>
+  </p>
+</main>
+<script>
+  /* The PDF loads only on request. On a computer it opens in the browser's own viewer inside the
+     page; phones handle embedded PDFs poorly, so there the button opens the PDF directly. */
+  (function () {
+    var PDF = 'https://igyfoundation.org.uk/wp-content/uploads/2021/03/Full_Collection_Nomad_Letters_.pdf';
+    var btn = document.getElementById('read'), box = document.getElementById('viewer');
+    var phone = window.matchMedia('(max-width: 767px), (pointer: coarse)');
+    btn.addEventListener('click', function () {
+      if (phone.matches) { window.open(PDF, '_blank', 'noopener'); return; }
+      var f = document.createElement('iframe');
+      f.src = PDF + '#view=FitH';
+      f.title = 'Nomad Investment Partnership Letters (PDF)';
+      box.replaceChildren(f);
+      box.classList.add('loaded');
+    });
+  })();
+</script>
+</body>
+</html>
