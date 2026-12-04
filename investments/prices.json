@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-03T21:40Z",
+  "updated": "2026-12-04T11:08Z",
   "prices": {
     "HGV": {
       "price": 44.07,
@@ -7,13 +7,13 @@
       "currency": "USD"
     },
     "051160.KQ": {
-      "price": 16410.0,
-      "date": "2026-12-03",
+      "price": 16530.0,
+      "date": "2026-12-04",
       "currency": "KRW"
     },
     "KRW=X": {
-      "price": 1317.97,
-      "date": "2026-12-03",
+      "price": 1322.1899,
+      "date": "2026-12-04",
       "currency": "KRW"
     }
   }
