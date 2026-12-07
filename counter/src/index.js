@@ -1,10 +1,11 @@
 /* Visitor counter for kenansakarcan.org.
-   POST /hit   - called once per page view by the site; counts each visitor once per day.
-   GET  /stats - totals for the site: visitors, countries, and cities/states with at least MIN visitors.
+   POST /hit   - called by the site the first time a browser visits (it remembers in localStorage);
+                 a salted daily hash also stops repeat counts within a day.
+   GET  /stats - all-time totals: visitors, countries, and cities/states with at least MIN visitors.
    Privacy: no cookies, no IP stored. A visitor is recognized within one day by a salted hash of
    IP + browser, and those hashes are deleted the next day. Location is Cloudflare's city-level guess. */
 const ORIGINS = ['https://kenansakarcan.org', 'https://www.kenansakarcan.org'];
-const MIN = 3;   /* a city or state is only listed once this many people have visited from it */
+const MIN = 1;   /* a city or state is listed once this many people have visited from it */
 const BOTS = /bot|crawl|spider|slurp|preview|fetch|headless|lighthouse|monitor|curl|wget|python|httpclient/i;
 
 function cors(req) {

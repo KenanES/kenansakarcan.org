@@ -62,8 +62,8 @@
 
   <div class="map-wrap">
     <div class="tabs" role="tablist" aria-label="Map">
-      <button type="button" role="tab" aria-selected="true" data-view="us">United States</button>
-      <button type="button" role="tab" aria-selected="false" data-view="world">World</button>
+      <button type="button" role="tab" aria-selected="true" data-view="world">World</button>
+      <button type="button" role="tab" aria-selected="false" data-view="us">United States</button>
     </div>
     <div class="map" id="map"><div class="msg">Loading map&hellip;</div></div>
   </div>
@@ -73,7 +73,7 @@
     <section><h2>States and regions</h2><div id="regions"></div></section>
   </div>
 
-  <p class="note">Counted without cookies or stored IP addresses; each visitor counts once a day. Location is approximate, from the network. A city or state appears once <span id="min">3</span> people have visited from it.</p>
+  <p class="note">Each person is counted once, ever: their browser remembers it has been counted, and no cookies or IP addresses are stored. Location is approximate, from the network.</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
@@ -90,7 +90,7 @@
   var fmt = new Intl.NumberFormat('en-US');
   var regionName = (function () { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
   function country(c) { return (regionName && regionName.of(c)) || c; }
-  var stats = null, cache = {}, view = 'us';
+  var stats = null, cache = {}, view = 'world';
   var mapEl = document.getElementById('map');
 
   function el(tag, attrs, parent) {
@@ -142,7 +142,7 @@
       });
       if (!cities.length) {
         var m = document.createElement('div'); m.className = 'msg'; m.style.pointerEvents = 'none';
-        m.textContent = 'Cities appear here once ' + stats.min + ' people have visited from them.';
+        m.textContent = 'No visitors here yet.';
         mapEl.appendChild(m);
       }
     }).catch(function () { msg('The map could not load.'); });
@@ -161,7 +161,7 @@
 
   function table(id, rows, label) {
     var box = document.getElementById(id);
-    if (!rows.length) { box.innerHTML = '<p class="empty"></p>'; box.firstChild.textContent = 'None yet with ' + stats.min + '+ visitors.'; return; }
+    if (!rows.length) { box.innerHTML = '<p class="empty"></p>'; box.firstChild.textContent = 'None yet.'; return; }
     var t = document.createElement('table'); t.className = 'tbl';
     rows.slice().sort(function (a, b) { return b.n - a.n; }).slice(0, 15).forEach(function (r) {
       var tr = t.insertRow(), a = tr.insertCell(), b = tr.insertCell();
@@ -183,8 +183,7 @@
 
   fetch(API).then(function (r) { return r.json(); }).then(function (s) {
     stats = s;
-    document.getElementById('min').textContent = s.min;
-    document.getElementById('total').textContent = fmt.format(s.visitors) + (s.visitors === 1 ? ' visitor' : ' visitors') +
+    document.getElementById('total').textContent = fmt.format(s.visitors) + (s.visitors === 1 ? ' all-time visitor' : ' all-time visitors') +
       ' from ' + fmt.format(s.countries) + (s.countries === 1 ? ' country' : ' countries');
     table('cities', s.cities, function (c) { return [c.city, c.country === 'US' ? c.region : country(c.country)]; });
     table('regions', s.regions, function (r) { return [r.region, r.country === 'US' ? '' : country(r.country)]; });

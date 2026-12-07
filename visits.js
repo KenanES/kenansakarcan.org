@@ -1,10 +1,17 @@
 /* Visitor counting for kenansakarcan.org (no cookies; see counter/src/index.js).
-   Every page sends one ping. On the homepage it also fills in "X visitors from Y countries". */
+   Each browser is counted once, ever: after its first ping it remembers in localStorage.
+   On the homepage it also fills in "X all-time visitors from Y countries". */
 (function () {
   var API = 'https://kenansakarcan-visits.kenan-sakarcan.workers.dev';
   var live = /(^|\.)kenansakarcan\.org$/.test(location.hostname);
-  if (live && window.fetch) {
-    try { fetch(API + '/hit', { method: 'POST', keepalive: true }).catch(function () {}); } catch (e) {}
+  var KEY = 'visit-counted';
+  function counted() { try { return !!localStorage.getItem(KEY); } catch (e) { return false; } }
+  if (live && window.fetch && !counted()) {
+    try {
+      fetch(API + '/hit', { method: 'POST', keepalive: true }).then(function (r) {
+        if (r.ok) { try { localStorage.setItem(KEY, new Date().toISOString().slice(0, 10)); } catch (e) {} }
+      }).catch(function () {});
+    } catch (e) {}
   }
   function fill() {
     var el = document.getElementById('visits');
@@ -12,7 +19,7 @@
     fetch(API + '/stats').then(function (r) { return r.json(); }).then(function (s) {
       if (!s.visitors) return;
       var n = new Intl.NumberFormat('en-US');
-      el.textContent = n.format(s.visitors) + (s.visitors === 1 ? ' visitor' : ' visitors') + ' from ' +
+      el.textContent = n.format(s.visitors) + (s.visitors === 1 ? ' all-time visitor' : ' all-time visitors') + ' from ' +
         n.format(s.countries) + (s.countries === 1 ? ' country' : ' countries');
       el.hidden = false;
     }).catch(function () {});
