@@ -63,10 +63,10 @@ export default {
       return new Response(null, { status: 204, headers: h });
     }
     if (url.pathname === '/stats' && req.method === 'GET') {
-      const cache = caches.default, key = new Request(url.origin + '/stats');
+      const cache = caches.default, key = new Request(url.origin + '/stats?v=2');
       let res = await cache.match(key);
       if (!res) {
-        res = Response.json(await stats(env), { headers: { 'Cache-Control': 'public, max-age=300' } });
+        res = Response.json(await stats(env), { headers: { 'Cache-Control': 'public, max-age=60' } });
         ctx.waitUntil(cache.put(key, res.clone()));
       }
       res = new Response(res.body, res);
