@@ -1,0 +1,12 @@
+// Visitor counter for kenansakarcan.org. Deploy from this folder: npx wrangler deploy
+{
+  "name": "kenansakarcan-visits",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "site-visits", "database_id": "c6433dde-7eea-47b4-8eb2-aa95c94549a1" }
+  ],
+  // Clears yesterday's de-duplication hashes once a day
+  "triggers": { "crons": ["17 9 * * *"] }
+}

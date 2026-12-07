@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script src="/theme.js"></script>
+<script src="/visits.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Kenan Sakarcan">
 <style>
@@ -53,6 +54,9 @@ a { color: var(--fg); text-decoration: none; }
 .prose a:hover { border-color: var(--fg); }
 a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radius: 2px; }
 .muted { color: var(--muted); }
+.visits { display: block; text-decoration: underline; text-decoration-color: var(--underline); text-underline-offset: 2px; transition: color .15s; }
+.visits:hover { color: var(--fg); }
+.visits[hidden] { display: none; }
 
 /* Header */
 header { display: flex; align-items: center; gap: 12px; }
@@ -142,6 +146,7 @@ a.row:hover .title { color: var(--muted); }
     <div>
       <div class="name-line" data-theme-host>Kenan Sakarcan<button type="button" class="throw-btn" id="throw-btn" aria-label="Throw a paper airplane" title="Throw a paper airplane"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 7.2 14.5 2 11 14 7.6 9.4z"/><path d="M14.5 2 7.6 9.4 7 13l2.3-2.3"/></svg></button></div>
       <div class="muted">Updated Nov 11, 2026</div>
+      <a class="muted visits" id="visits" href="visitors/" hidden></a>
     </div>
     <div class="clock muted" aria-live="off">
       <svg class="analog" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" class="rim"/><line x1="12" y1="2.6" x2="12" y2="4.6" transform="rotate(0 12 12)" class="tick q"/><line x1="12" y1="2.9" x2="12" y2="3.8" transform="rotate(30 12 12)" class="tick"/><line x1="12" y1="2.9" x2="12" y2="3.8" transform="rotate(60 12 12)" class="tick"/><line x1="12" y1="2.6" x2="12" y2="4.6" transform="rotate(90 12 12)" class="tick q"/><line x1="12" y1="2.9" x2="12" y2="3.8" transform="rotate(120 12 12)" class="tick"/><line x1="12" y1="2.9" x2="12" y2="3.8" transform="rotate(150 12 12)" class="tick"/><line x1="12" y1="2.6" x2="12" y2="4.6" transform="rotate(180 12 12)" class="tick q"/><line x1="12" y1="2.9" x2="12" y2="3.8" transform="rotate(210 12 12)" class="tick"/><line x1="12" y1="2.9" x2="12" y2="3.8" transform="rotate(240 12 12)" class="tick"/><line x1="12" y1="2.6" x2="12" y2="4.6" transform="rotate(270 12 12)" class="tick q"/><line x1="12" y1="2.9" x2="12" y2="3.8" transform="rotate(300 12 12)" class="tick"/><line x1="12" y1="2.9" x2="12" y2="3.8" transform="rotate(330 12 12)" class="tick"/><line id="hand-h" x1="12" y1="13.2" x2="12" y2="7.4" class="hand-h"/><line id="hand-m" x1="12" y1="13.6" x2="12" y2="4.6" class="hand-m"/><line id="hand-s" x1="12" y1="14.4" x2="12" y2="3.6" class="hand-s"/><circle cx="12" cy="12" r="1.15" class="cap"/></svg>
