@@ -16,7 +16,7 @@
   function fill() {
     var el = document.getElementById('visits');
     if (!el || !window.fetch) return;
-    fetch(API + '/stats').then(function (r) { return r.json(); }).then(function (s) {
+    fetch(API + '/stats', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (s) {
       if (!s.visitors) return;
       var n = new Intl.NumberFormat('en-US');
       el.textContent = n.format(s.visitors) + (s.visitors === 1 ? ' all-time visitor' : ' all-time visitors') + ' from ' +

@@ -181,7 +181,7 @@
     });
   });
 
-  fetch(API).then(function (r) { return r.json(); }).then(function (s) {
+  fetch(API, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (s) {
     stats = s;
     document.getElementById('total').textContent = fmt.format(s.visitors) + (s.visitors === 1 ? ' all-time visitor' : ' all-time visitors') +
       ' from ' + fmt.format(s.countries) + (s.countries === 1 ? ' country' : ' countries');
