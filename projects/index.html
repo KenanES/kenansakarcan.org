@@ -25,6 +25,10 @@
   <table class="proj-table">
     <thead><tr><th scope="col">Link</th><th scope="col">Description</th></tr></thead>
     <tbody>
+      <tr data-card="cascade">
+        <td><a href="https://cascadeconditions.com" target="_blank" rel="noopener">cascadeconditions.com</a></td>
+        <td>All cameras and weather conditions across the Cascade crest</td>
+      </tr>
       <tr data-card="permits">
         <td><a href="https://seattlepermits.org" target="_blank" rel="noopener">seattlepermits.org</a></td>
         <td>A map of Seattle&rsquo;s housing permits, with the construction pipeline and how long building and land use reviews take, from Seattle Open Data</td>
@@ -49,6 +53,20 @@
   </table>
 
   <!-- Hover cards (wide screens only, see cards.js): design system and stack for each row -->
+  <template id="card-cascade">
+    <p class="pc-kicker">Design system</p>
+    <p class="pc-name">Alpine dashboard</p>
+    <div class="pc-sw"><i style="background:#0b1113"></i><i style="background:#182529"></i><i style="background:#edf3f2"></i><i style="background:#4ecdc4"></i><i style="background:#eab308"></i><i style="background:#f06a5a"></i></div>
+    <p>Dark slate with a glacier-teal accent and a light mode to match. Space Grotesk for headings, Inter for text, Lucide icons.</p>
+    <p class="pc-kicker">Architecture</p>
+    <ul>
+      <li>React 19 and TypeScript, built with Vite</li>
+      <li>Leaflet map of the passes and peaks along the crest</li>
+      <li>Live pass cameras from WSDOT, Caltrans and the National Park Service, with HLS video streams via hls.js</li>
+      <li>Forecasts and alerts from the National Weather Service API and Open-Meteo</li>
+      <li>Hosted on Cloudflare</li>
+    </ul>
+  </template>
   <template id="card-permits">
     <p class="pc-kicker">Design system</p>
     <p class="pc-name">Civic broadsheet</p>
