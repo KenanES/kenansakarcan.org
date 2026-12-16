@@ -211,3 +211,37 @@ a.row:hover .title { color: var(--muted); }
 :root[data-theme="dark"] .pcard { background: #2E230C; box-shadow: 0 10px 28px rgba(0,0,0,.35); }
 @media (prefers-reduced-motion: reduce) { .pcard { transition: opacity .1s, visibility 0s linear .1s; transform: none; } }
 @media not all and (min-width: 1080px) { .pcard { display: none; } }
+
+/* ---------- Reads: a shelf of covers ---------- */
+.page.reads { max-width: calc(760px + 32px); }
+.page.reads .filters { margin-bottom: 28px; }
+.shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 36px 28px; }
+.vol {
+  position: relative; display: block; aspect-ratio: 2 / 3; border-radius: 2px 4px 4px 2px; container-type: inline-size;
+  box-shadow: 0 1px 1px rgba(0,0,0,.16), 0 12px 20px -10px rgba(30,20,8,.4), 0 26px 38px -24px rgba(30,20,8,.45);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+}
+.vol[hidden] { display: none; }
+.vol img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.vol:not(.paper)::after { /* spine crease and a soft highlight */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.26) 0, rgba(255,255,255,.18) 2.2%, rgba(0,0,0,.1) 4%, transparent 7%),
+    linear-gradient(115deg, rgba(255,255,255,.14), transparent 38%);
+}
+.vol:focus-visible { outline-offset: 5px; }
+/* No cover: a plain sheet of white paper, white in dark mode too */
+.vol.paper {
+  background: #fff; border-radius: 1px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.08), 0 10px 18px -12px rgba(30,20,8,.32);
+}
+.sheet {
+  position: absolute; inset: 0; padding: 13cqw 11cqw 11cqw; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  color: #1A1A1A; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: 0;
+}
+.sheet b { font-size: 12.5cqw; line-height: 1.18; font-weight: 500; text-wrap: balance; }
+.sheet i { font-size: 8.6cqw; line-height: 1.3; font-style: normal; color: #5E5E5E; text-wrap: balance; }
+@media (hover: hover) { .vol:hover { transform: translateY(-8px) scale(1.02); } }
+@media (max-width: 720px) { .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; } }
+@media (max-width: 520px) { .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 14px; } }
+@media (prefers-reduced-motion: reduce) { .vol:hover { transform: none; } }

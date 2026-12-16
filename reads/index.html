@@ -14,27 +14,57 @@
 <link rel="stylesheet" href="/theme.css">
 </head>
 <body>
-<main class="page">
+<main class="page reads">
   <header>
     <a class="back" href="../">&larr; Kenan Sakarcan</a>
     <h1>Reads</h1>
   </header>
 
-  <div class="list">
-    <a class="item" href="nomad/"><span class="title">Nomad Investment Partnership Letters</span><span class="meta">Nick Sleep &amp; Qais Zakaria</span></a>
-    <a class="item" href="https://map.simonsarris.com/p/ink-in-the-stomach" target="_blank" rel="noopener"><span class="title">Ink in the Stomach</span><span class="meta">Simon Sarris</span></a>
-    <a class="item" href="https://patrickcollison.com/fast" target="_blank" rel="noopener"><span class="title">Fast</span><span class="meta">Patrick Collison</span></a>
-    <a class="item" href="https://patrickcollison.com/advice" target="_blank" rel="noopener"><span class="title">Advice</span><span class="meta">Patrick Collison</span></a>
-    <a class="item" href="https://web.stanford.edu/~chadj/IdeaPF.pdf" target="_blank" rel="noopener"><span class="title">Are Ideas Getting Harder to Find?</span><span class="meta">Bloom, Jones, Van Reenen &amp; Webb</span></a>
-    <a class="item" href="https://www.amazon.com/dp/B004H0M8QS" target="_blank" rel="noopener"><span class="title">The Great Stagnation</span><span class="meta">Tyler Cowen</span></a>
-    <a class="item" href="https://www.amazon.com/dp/0393307050" target="_blank" rel="noopener"><span class="title">Master and Commander</span><span class="meta">Patrick O&rsquo;Brian</span></a>
-    <a class="item" href="https://www.amazon.com/dp/B003P8QDGE" target="_blank" rel="noopener"><span class="title">Merchant Kings</span><span class="meta">Stephen R. Bown</span></a>
-    <a class="item" href="https://www.amazon.com/dp/0143109677" target="_blank" rel="noopener"><span class="title">Let My People Go Surfing</span><span class="meta">Yvon Chouinard</span></a>
-    <a class="item" href="https://www.amazon.com/dp/0143109391" target="_blank" rel="noopener"><span class="title">Barbarian Days</span><span class="meta">William Finnegan</span></a>
-    <a class="item" href="https://www.amazon.com/dp/B07W7N3T1N" target="_blank" rel="noopener"><span class="title">Killers of the Flower Moon</span><span class="meta">David Grann</span></a>
-    <a class="item" href="https://www.amazon.com/dp/0963692135" target="_blank" rel="noopener"><span class="title">The Smiling Country</span><span class="meta">Sally Portman</span></a>
-    <a class="item" href="https://www.amazon.com/dp/034553042X" target="_blank" rel="noopener"><span class="title">The Secret Race</span><span class="meta">Tyler Hamilton &amp; Daniel Coyle</span></a>
+  <section aria-label="Reading list">
+  <div class="filters" role="group" aria-label="Filter by type">
+    <button type="button" class="chip" data-filter="all" aria-pressed="true">All<span class="count">13</span></button>
+    <button type="button" class="chip" data-filter="book" aria-pressed="false">Books<span class="count">8</span></button>
+    <button type="button" class="chip" data-filter="post" aria-pressed="false">Online posts<span class="count">3</span></button>
+    <button type="button" class="chip" data-filter="pdf" aria-pressed="false">PDFs<span class="count">2</span></button>
   </div>
+  <!-- A read with no cover image uses class "vol paper" and a .sheet with the title and author -->
+  <div class="shelf">
+    <a class="vol paper" data-kind="pdf" href="nomad/"><span class="sheet"><b>Nomad Investment Partnership Letters</b> <i>Nick Sleep &amp; Qais Zakaria</i></span></a>
+    <a class="vol paper" data-kind="post" href="https://map.simonsarris.com/p/ink-in-the-stomach" target="_blank" rel="noopener"><span class="sheet"><b>Ink in the Stomach</b> <i>Simon Sarris</i></span></a>
+    <a class="vol paper" data-kind="post" href="https://patrickcollison.com/fast" target="_blank" rel="noopener"><span class="sheet"><b>Fast</b> <i>Patrick Collison</i></span></a>
+    <a class="vol paper" data-kind="post" href="https://patrickcollison.com/advice" target="_blank" rel="noopener"><span class="sheet"><b>Advice</b> <i>Patrick Collison</i></span></a>
+    <a class="vol paper" data-kind="pdf" href="https://web.stanford.edu/~chadj/IdeaPF.pdf" target="_blank" rel="noopener"><span class="sheet"><b>Are Ideas Getting Harder to Find?</b> <i>Bloom, Jones, Van Reenen &amp; Webb</i></span></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/B004H0M8QS" target="_blank" rel="noopener"><img src="covers/great-stagnation.jpg" alt="The Great Stagnation by Tyler Cowen" decoding="async"></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/0393307050" target="_blank" rel="noopener"><img src="covers/master-and-commander.jpg" alt="Master and Commander by Patrick O&rsquo;Brian" decoding="async"></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/B003P8QDGE" target="_blank" rel="noopener"><img src="covers/merchant-kings.jpg" alt="Merchant Kings by Stephen R. Bown" decoding="async"></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/0143109677" target="_blank" rel="noopener"><img src="covers/let-my-people-go-surfing.jpg" alt="Let My People Go Surfing by Yvon Chouinard" decoding="async"></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/0143109391" target="_blank" rel="noopener"><img src="covers/barbarian-days.jpg" alt="Barbarian Days by William Finnegan" decoding="async"></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/B07W7N3T1N" target="_blank" rel="noopener"><img src="covers/killers-of-the-flower-moon.jpg" alt="Killers of the Flower Moon by David Grann" decoding="async"></a>
+    <a class="vol paper" data-kind="book" href="https://www.amazon.com/dp/0963692135" target="_blank" rel="noopener"><span class="sheet"><b>The Smiling Country</b> <i>Sally Portman</i></span></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/034553042X" target="_blank" rel="noopener"><img src="covers/secret-race.jpg" alt="The Secret Race by Tyler Hamilton &amp; Daniel Coyle" decoding="async"></a>
+  </div>
+  </section>
 </main>
+<script>
+  (function () {
+    var chips = [].slice.call(document.querySelectorAll('.chip'));
+    var vols = [].slice.call(document.querySelectorAll('.vol'));
+    var names = chips.map(function (c) { return c.getAttribute('data-filter'); });
+    function apply(kind) {
+      if (names.indexOf(kind) < 0) kind = 'all';
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-filter') === kind)); });
+      vols.forEach(function (v) { v.hidden = kind !== 'all' && v.getAttribute('data-kind') !== kind; });
+    }
+    chips.forEach(function (c) {
+      c.addEventListener('click', function () {
+        var kind = c.getAttribute('data-filter');
+        apply(kind);
+        try { history.replaceState(null, '', kind === 'all' ? location.pathname : '#' + kind); } catch (e) {}
+      });
+    });
+    window.addEventListener('hashchange', function () { apply(location.hash.slice(1)); });
+    apply(location.hash.slice(1));
+  })();
+</script>
 </body>
 </html>
