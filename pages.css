@@ -245,3 +245,17 @@ a.row:hover .title { color: var(--muted); }
 @media (max-width: 720px) { .shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; } }
 @media (max-width: 520px) { .shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 14px; } }
 @media (prefers-reduced-motion: reduce) { .vol:hover { transform: none; } }
+
+/* Longer write-ups with comparison tables */
+.page.pitch-wide { max-width: calc(600px + 32px); }
+.pitch strong { font-weight: 560; }
+.pitch-table caption { text-align: left; font-weight: 560; padding: 8px 0 10px; }
+.pitch-table.snapshot td:last-child { color: var(--muted); }
+@media (max-width: 560px) { /* phones: the takeaway drops to its own line */
+  .snapshot, .snapshot caption, .snapshot thead, .snapshot tbody { display: block; }
+  .snapshot tr { display: grid; grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--line); padding: 6px 0; }
+  .snapshot thead tr { border-top: 0; padding: 0; }
+  .snapshot thead th:last-child { display: none; }
+  .snapshot tbody th, .snapshot td { border-top: 0; padding: 0 10px 0 0; }
+  .snapshot td:last-child { grid-column: 2 / -1; padding: 2px 0 0; font-size: 12px; line-height: 16px; }
+}
