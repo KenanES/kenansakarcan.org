@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' https://kenansakarcan-visits.kenan-sakarcan.workers.dev; base-uri 'none'; form-action 'none'">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/theme.js"></script>
+<script src="/home.js" defer></script>
 <script src="/visits.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Kenan Sakarcan">
@@ -12,9 +15,6 @@ body { margin: 0; }
 img { max-width: 100%; }
 </style>
 <title>Kenan Sakarcan</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap">
 <style>
 /* Layout: one quiet 432px text column, small type, hairline-divided rows with a muted left label column. */
 :root {
@@ -61,7 +61,7 @@ a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; border-radi
 /* Header */
 header { display: flex; align-items: center; gap: 12px; }
 header { flex-wrap: wrap; row-gap: 0; }
-.visits-row { flex: 0 0 100%; } /* own row, so a longer count never pushes the clock down */
+.visits-row { flex: 0 0 100%; min-height: 20px; } /* own row, so a longer count never pushes the clock down */
 .clock {
   margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
   font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -130,7 +130,7 @@ a.row:hover .title { color: var(--muted); }
 /* Each photo fills a large frame as far as its proportions allow, so nothing is cropped */
 .slide { margin: 0; flex: 0 0 auto; scroll-snap-align: start; }
 .slide img, .slide video {
-  width: auto; height: auto;
+  width: min(var(--a) * min(var(--h), 78vh), 100vw - 32px); height: auto; /* sized before it loads, so nothing jumps */
   max-height: min(680px, 78vh);
   max-width: min(1200px, calc(100vw - 32px));
   display: block; border-radius: 6px; background: var(--ph);
@@ -154,27 +154,6 @@ a.row:hover .title { color: var(--muted); }
     </div>
     <div class="visits-row"><a class="muted visits" id="visits" href="visitors/" hidden></a></div>
   </header>
-  <script>
-    (function () {
-      var t = document.getElementById('clock-time'), z = document.getElementById('clock-tz');
-      var hh = document.getElementById('hand-h'), mm = document.getElementById('hand-m'), ss = document.getElementById('hand-s');
-      var fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit', second: '2-digit', hourCycle: 'h12', timeZoneName: 'short' });
-      function tick() {
-        var parts = fmt.formatToParts(new Date());
-        var get = function (k) { var p = parts.find(function (x) { return x.type === k; }); return p ? p.value : ''; };
-        var h = (+get('hour')) % 12, m = +get('minute'), sec = +get('second');
-        t.textContent = get('hour') + ':' + get('minute') + ' ' + get('dayPeriod');
-        z.textContent = get('timeZoneName') || 'PST';
-        if (hh) {
-          hh.setAttribute('transform', 'rotate(' + (h * 30 + m * 0.5) + ' 12 12)');
-          mm.setAttribute('transform', 'rotate(' + (m * 6 + sec * 0.1) + ' 12 12)');
-          ss.setAttribute('transform', 'rotate(' + (sec * 6) + ' 12 12)');
-        }
-      }
-      tick();
-      setInterval(tick, 1000);
-    })();
-  </script>
 
   <section aria-labelledby="links-h">
     <h2 class="label" id="links-h">Links</h2>
@@ -197,73 +176,29 @@ a.row:hover .title { color: var(--muted); }
       </div>
     </div>
     <div class="carousel" id="carousel" tabindex="0" role="group" aria-label="Photo carousel">
-      <figure class="slide"><video id="barn-video" src="photos/barn.mp4" poster="photos/barn.jpg" width="720" height="1280" autoplay muted loop playsinline preload="auto" aria-label="Red barn under heavy falling snow"></video></figure>
-      <figure class="slide"><img src="photos/trail.jpg" width="1400" height="1050" alt="Dirt hiking trail along a steep green grassy hillside toward wooded hilltops under a deep blue sky"></figure>
-      <figure class="slide"><img src="photos/ocean-trail.jpg" width="1050" height="1400" alt="Narrow dirt trail along a steep grassy ridge above forest, with the ocean stretching to the horizon"></figure>
-      <figure class="slide"><img src="photos/bike.jpg" width="768" height="1024" alt="Shadow of a person riding a bike, cast on a bright green hillside"></figure>
-      <figure class="slide"><img src="photos/hills.jpg" width="1400" height="1050" alt="Green coastal hills in evening light, with a city and the ocean on the horizon"></figure>
-      <figure class="slide"><img src="photos/horses.jpg" width="1400" height="1304" loading="lazy" alt="Horses running through a golden meadow past a gnarled tree, with rocky mountains behind"></figure>
-      <figure class="slide"><img src="photos/rainier.jpg" width="1050" height="1400" loading="lazy" alt="Snow-covered volcano across a calm lake under a pink and orange sunset"></figure>
-      <figure class="slide"><img src="photos/peaks.jpg" width="1400" height="1050" loading="lazy" alt="Jagged snow-covered peaks under broken clouds"></figure>
-      <figure class="slide"><img src="photos/ship.jpg" width="1400" height="1050" loading="lazy" alt="Cargo ship on calm water at sunset, seen past a silhouetted tree"></figure>
-      <figure class="slide"><img src="photos/climb.jpg" width="1050" height="1400" loading="lazy" alt="Climber with pink skis on their pack ascending a steep snow slope beside a rock wall"></figure>
-      <figure class="slide"><img src="photos/tent.jpg" width="1400" height="1050" loading="lazy" alt="Blue tent and upright skis at a snow camp below a glaciated mountain basin"></figure>
-      <figure class="slide"><img src="photos/glacier.jpg" width="1400" height="933" loading="lazy" alt="Broad glacier and sharp snowy summit under a deep blue sky"></figure>
-      <figure class="slide"><img src="photos/skin.jpg" width="1400" height="933" loading="lazy" alt="Ski tourer with a blue pack crossing a snowfield above a wide range of glaciated peaks"></figure>
-      <figure class="slide"><img src="photos/guanaco.jpg" width="1325" height="593" loading="lazy" alt="Guanaco standing in golden grass beside a lake under a wide cloudy sky"></figure>
-      <figure class="slide"><img src="photos/waterfall.jpg" width="1047" height="751" loading="lazy" alt="Waterfall over layered rock with snowy granite towers behind"></figure>
-      <figure class="slide"><img src="photos/skicamp.jpg" width="1024" height="768" loading="lazy" alt="Two skiers at a snow camp below steep rocky cliffs"></figure>
-      <figure class="slide"><img src="photos/gravel.jpg" width="1024" height="768" loading="lazy" alt="Gravel bike on a dirt road beside a weathered barn and autumn hills"></figure>
-      <figure class="slide"><img src="photos/tourer.jpg" width="1224" height="642" loading="lazy" alt="Ski tourer with a yellow pack looking across a wide snowy basin"></figure>
-      <figure class="slide"><img src="photos/valley.jpg" width="1024" height="768" loading="lazy" alt="Forested valley with a snow-dusted peak catching evening light"></figure>
-      <figure class="slide"><img src="photos/summit.jpg" width="1213" height="648" loading="lazy" alt="Climber on a roped snow route at sunrise above a sea of clouds"></figure>
-      <figure class="slide"><img src="photos/ski.jpg" width="787" height="1400" loading="lazy" alt="Skier in an orange jacket descending a steep snowfield, with a snow-covered volcano in the distance"></figure>
+      <figure class="slide"><video id="barn-video" data-src="photos/barn.mp4" poster="photos/barn-665.webp" style="--a:0.5625;--h:680px" width="720" height="1280" muted loop playsinline preload="none" aria-label="Red barn under heavy falling snow"></video></figure>
+      <figure class="slide"><img src="photos/trail.jpg" srcset="photos/trail-640.webp 640w, photos/trail-1000.webp 1000w, photos/trail-1400.webp 1400w" sizes="min(907px, 104.0vh, 100vw - 32px)" style="--a:1.3333;--h:680px" width="1400" height="1050" loading="lazy" decoding="async" alt="Dirt hiking trail along a steep green grassy hillside toward wooded hilltops under a deep blue sky"></figure>
+      <figure class="slide"><img src="photos/ocean-trail.jpg" srcset="photos/ocean-trail-640.webp 640w, photos/ocean-trail-1020.webp 1020w" sizes="min(510px, 58.5vh, 100vw - 32px)" style="--a:0.7500;--h:680px" width="1050" height="1400" loading="lazy" decoding="async" alt="Narrow dirt trail along a steep grassy ridge above forest, with the ocean stretching to the horizon"></figure>
+      <figure class="slide"><img src="photos/bike.jpg" srcset="photos/bike-640.webp 640w, photos/bike-768.webp 768w" sizes="min(510px, 58.5vh, 100vw - 32px)" style="--a:0.7500;--h:680px" width="768" height="1024" loading="lazy" decoding="async" alt="Shadow of a person riding a bike, cast on a bright green hillside"></figure>
+      <figure class="slide"><img src="photos/hills.jpg" srcset="photos/hills-640.webp 640w, photos/hills-1000.webp 1000w, photos/hills-1400.webp 1400w" sizes="min(907px, 104.0vh, 100vw - 32px)" style="--a:1.3333;--h:680px" width="1400" height="1050" loading="lazy" decoding="async" alt="Green coastal hills in evening light, with a city and the ocean on the horizon"></figure>
+      <figure class="slide"><img src="photos/horses.jpg" srcset="photos/horses-640.webp 640w, photos/horses-1000.webp 1000w, photos/horses-1400.webp 1400w" sizes="min(730px, 83.7vh, 100vw - 32px)" style="--a:1.0736;--h:680px" width="1400" height="1304" loading="lazy" decoding="async" alt="Horses running through a golden meadow past a gnarled tree, with rocky mountains behind"></figure>
+      <figure class="slide"><img src="photos/rainier.jpg" srcset="photos/rainier-640.webp 640w, photos/rainier-1020.webp 1020w" sizes="min(510px, 58.5vh, 100vw - 32px)" style="--a:0.7500;--h:680px" width="1050" height="1400" loading="lazy" decoding="async" alt="Snow-covered volcano across a calm lake under a pink and orange sunset"></figure>
+      <figure class="slide"><img src="photos/peaks.jpg" srcset="photos/peaks-640.webp 640w, photos/peaks-1000.webp 1000w, photos/peaks-1400.webp 1400w" sizes="min(907px, 104.0vh, 100vw - 32px)" style="--a:1.3333;--h:680px" width="1400" height="1050" loading="lazy" decoding="async" alt="Jagged snow-covered peaks under broken clouds"></figure>
+      <figure class="slide"><img src="photos/ship.jpg" srcset="photos/ship-640.webp 640w, photos/ship-1000.webp 1000w, photos/ship-1400.webp 1400w" sizes="min(907px, 104.0vh, 100vw - 32px)" style="--a:1.3333;--h:680px" width="1400" height="1050" loading="lazy" decoding="async" alt="Cargo ship on calm water at sunset, seen past a silhouetted tree"></figure>
+      <figure class="slide"><img src="photos/climb.jpg" srcset="photos/climb-640.webp 640w, photos/climb-1020.webp 1020w" sizes="min(510px, 58.5vh, 100vw - 32px)" style="--a:0.7500;--h:680px" width="1050" height="1400" loading="lazy" decoding="async" alt="Climber with pink skis on their pack ascending a steep snow slope beside a rock wall"></figure>
+      <figure class="slide"><img src="photos/tent.jpg" srcset="photos/tent-640.webp 640w, photos/tent-1000.webp 1000w, photos/tent-1400.webp 1400w" sizes="min(907px, 104.0vh, 100vw - 32px)" style="--a:1.3333;--h:680px" width="1400" height="1050" loading="lazy" decoding="async" alt="Blue tent and upright skis at a snow camp below a glaciated mountain basin"></figure>
+      <figure class="slide"><img src="photos/glacier.jpg" srcset="photos/glacier-640.webp 640w, photos/glacier-1000.webp 1000w, photos/glacier-1400.webp 1400w" sizes="min(1020px, 117.0vh, 100vw - 32px)" style="--a:1.5005;--h:680px" width="1400" height="933" loading="lazy" decoding="async" alt="Broad glacier and sharp snowy summit under a deep blue sky"></figure>
+      <figure class="slide"><img src="photos/skin.jpg" srcset="photos/skin-640.webp 640w, photos/skin-1000.webp 1000w, photos/skin-1400.webp 1400w" sizes="min(1020px, 117.0vh, 100vw - 32px)" style="--a:1.5005;--h:680px" width="1400" height="933" loading="lazy" decoding="async" alt="Ski tourer with a blue pack crossing a snowfield above a wide range of glaciated peaks"></figure>
+      <figure class="slide"><img src="photos/guanaco.jpg" srcset="photos/guanaco-640.webp 640w, photos/guanaco-1000.webp 1000w, photos/guanaco-1325.webp 1325w" sizes="min(1325px, 174.3vh, 100vw - 32px)" style="--a:2.2344;--h:593px" width="1325" height="593" loading="lazy" decoding="async" alt="Guanaco standing in golden grass beside a lake under a wide cloudy sky"></figure>
+      <figure class="slide"><img src="photos/waterfall.jpg" srcset="photos/waterfall-640.webp 640w, photos/waterfall-1047.webp 1047w" sizes="min(948px, 108.7vh, 100vw - 32px)" style="--a:1.3941;--h:680px" width="1047" height="751" loading="lazy" decoding="async" alt="Waterfall over layered rock with snowy granite towers behind"></figure>
+      <figure class="slide"><img src="photos/skicamp.jpg" srcset="photos/skicamp-640.webp 640w, photos/skicamp-1024.webp 1024w" sizes="min(907px, 104.0vh, 100vw - 32px)" style="--a:1.3333;--h:680px" width="1024" height="768" loading="lazy" decoding="async" alt="Two skiers at a snow camp below steep rocky cliffs"></figure>
+      <figure class="slide"><img src="photos/gravel.jpg" srcset="photos/gravel-640.webp 640w, photos/gravel-1024.webp 1024w" sizes="min(907px, 104.0vh, 100vw - 32px)" style="--a:1.3333;--h:680px" width="1024" height="768" loading="lazy" decoding="async" alt="Gravel bike on a dirt road beside a weathered barn and autumn hills"></figure>
+      <figure class="slide"><img src="photos/tourer.jpg" srcset="photos/tourer-640.webp 640w, photos/tourer-1000.webp 1000w, photos/tourer-1224.webp 1224w" sizes="min(1224px, 148.7vh, 100vw - 32px)" style="--a:1.9065;--h:642px" width="1224" height="642" loading="lazy" decoding="async" alt="Ski tourer with a yellow pack looking across a wide snowy basin"></figure>
+      <figure class="slide"><img src="photos/valley.jpg" srcset="photos/valley-640.webp 640w, photos/valley-1024.webp 1024w" sizes="min(907px, 104.0vh, 100vw - 32px)" style="--a:1.3333;--h:680px" width="1024" height="768" loading="lazy" decoding="async" alt="Forested valley with a snow-dusted peak catching evening light"></figure>
+      <figure class="slide"><img src="photos/summit.jpg" srcset="photos/summit-640.webp 640w, photos/summit-1000.webp 1000w, photos/summit-1213.webp 1213w" sizes="min(1213px, 146.0vh, 100vw - 32px)" style="--a:1.8719;--h:648px" width="1213" height="648" loading="lazy" decoding="async" alt="Climber on a roped snow route at sunrise above a sea of clouds"></figure>
+      <figure class="slide"><img src="photos/ski.jpg" srcset="photos/ski-640.webp 640w, photos/ski-765.webp 765w" sizes="min(382px, 43.8vh, 100vw - 32px)" style="--a:0.5621;--h:680px" width="787" height="1400" loading="lazy" decoding="async" alt="Skier in an orange jacket descending a steep snowfield, with a snow-covered volcano in the distance"></figure>
     </div>
   </section>
-  <script>
-    (function () {
-      var track = document.getElementById('carousel');
-      var prev = document.getElementById('carousel-prev');
-      var next = document.getElementById('carousel-next');
-      function target(dir) {
-        var slides = Array.prototype.slice.call(track.children);
-        var x = track.scrollLeft;
-        var max = track.scrollWidth - track.clientWidth;
-        /* Past either end, wrap around to the other end */
-        if (dir > 0 && x >= max - 1) return 0;
-        if (dir < 0 && x <= 1) return max;
-        var hit = dir > 0
-          ? slides.filter(function (s) { return s.offsetLeft > x + 1; })[0]
-          : slides.filter(function (s) { return s.offsetLeft < x - 1; }).pop();
-        return hit ? hit.offsetLeft : x;
-      }
-      function move(dir) {
-        track.scrollTo({ left: target(dir), behavior: 'auto' });
-      }
-      /* The barn video loops while it is on screen and pauses once scrolled away */
-      var vid = document.getElementById('barn-video');
-      if (vid) {
-        var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (still) { vid.removeAttribute('autoplay'); vid.pause(); }
-        var play = function () { var p = vid.play(); if (p && p.catch) p.catch(function () {}); };
-        if ('IntersectionObserver' in window) {
-          new IntersectionObserver(function (entries) {
-            entries.forEach(function (e) {
-              if (e.isIntersecting && e.intersectionRatio >= 0.25) { if (!still) play(); }
-              else if (!e.isIntersecting) vid.pause();
-            });
-          }, { threshold: [0, 0.25] }).observe(vid);
-        }
-        vid.addEventListener('click', function () { if (vid.paused) play(); else vid.pause(); });
-      }
-      prev.addEventListener('click', function () { move(-1); });
-      next.addEventListener('click', function () { move(1); });
-      track.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
-        if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
-      });
-    })();
-  </script>
 </main>
 <!-- Paper airplane welcome: Kenan's pencil-drawn plane floats across the top of the page once per visit -->
 <style>
@@ -278,68 +213,5 @@ a.row:hover .title { color: var(--muted); }
     <g id="plane-fly" visibility="hidden"><image href="photos/throw-plane.webp" x="-112" y="-54" width="224" height="108"/></g>
   </svg>
 </div>
-<script>
-  (function () {
-    var root = document.getElementById('throw');
-    var fly = document.getElementById('plane-fly');
-    var path = document.getElementById('throw-path');
-    var trail = document.getElementById('throw-trail');
-    var btn = document.getElementById('throw-btn');
-    if (!root || !path.getPointAtLength) { if (btn) btn.hidden = true; return; }
-    var busy = false;
-    var PLANE_TILT = -17;   /* the drawn plane points 17 degrees up; rotate it level before steering */
-
-    function throwPlane() {
-      if (busy) return;
-      busy = true;
-      trail.setAttribute('d', '');
-      trail.style.opacity = '';
-      root.hidden = false;
-      var w = window.innerWidth, h = window.innerHeight;
-      /* Float only in the top band of the page: the top eighth, and never lower than just above the name */
-      var name = document.querySelector('.name-line');
-      var k = Math.min(60, Math.max(46, w * .042)) / 224;      /* plane drawn about 46-60px wide */
-      var half = 108 * k / 2 * 1.15;                           /* half its height, allowing for tilt */
-      var limit = Math.min(h / 8, name ? name.getBoundingClientRect().top - 8 : h / 8);
-      var ceil = half + 4, floor = Math.max(ceil, limit - half);
-      var mid = (ceil + floor) / 2, amp = (floor - ceil) / 2 / 1.35;
-      var x0 = -110, x1 = w + 110;
-      var dur = Math.min(11000, Math.max(6500, (x1 - x0) / 150 * 1000));   /* a slow drift, about 150px a second */
-      var pts = [], start = performance.now();
-      function at(u) {
-        return { x: x0 + (x1 - x0) * u, y: mid + amp * Math.sin(u * Math.PI * 2 * 1.6 + .6) + amp * .35 * Math.sin(u * Math.PI * 2 * 4.3) };
-      }
-      fly.setAttribute('visibility', 'visible');
-      function frame(now) {
-        var t = Math.min(1, (now - start) / dur);
-        var p = at(t), q = at(Math.min(1, t + .002));
-        var ang = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI * .8 - PLANE_TILT;
-        fly.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + ang.toFixed(2) + ') scale(' + k.toFixed(3) + ')');
-        pts.push(p.x.toFixed(1) + ' ' + p.y.toFixed(1));
-        if (pts.length > 140) pts.shift();                    /* a short trail that follows the plane */
-        trail.setAttribute('d', 'M ' + pts.join(' L '));
-        if (t < 1) requestAnimationFrame(frame);
-        else {
-          fly.setAttribute('visibility', 'hidden');
-          trail.style.opacity = '0';
-          setTimeout(function () { root.hidden = true; busy = false; }, 900);
-        }
-      }
-      requestAnimationFrame(frame);
-    }
-
-    /* The paper plane button sends another one any time */
-    if (btn) btn.addEventListener('click', throwPlane);
-
-    /* Automatic flight: once per visit, skipped for reduced motion unless ?throw is in the address */
-    var replay = /[?&]throw\b/.test(location.search);
-    if (!replay && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    try {
-      if (!replay && sessionStorage.getItem('plane-thrown')) return;
-      sessionStorage.setItem('plane-thrown', '1');
-    } catch (e) {}
-    throwPlane();
-  })();
-</script>
 </body>
 </html>

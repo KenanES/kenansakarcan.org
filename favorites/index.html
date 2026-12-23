@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' https://kenansakarcan-visits.kenan-sakarcan.workers.dev; base-uri 'none'; form-action 'none'">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/theme.js"></script>
+<script src="favorites.js" defer></script>
 <script src="/visits.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Favorites | Kenan Sakarcan</title>
 <meta name="description" content="Things Kenan Sakarcan uses and likes: kitchen, cycling, everyday carry and desk.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap">
 <link rel="stylesheet" href="../pages.css">
 <link rel="stylesheet" href="/theme.css">
 </head>
@@ -54,40 +54,5 @@
     </div>
   </section>
 </main>
-<script>
-  (function () {
-    var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
-    var cards = Array.prototype.slice.call(document.querySelectorAll('.item'));
-    var names = chips.map(function (c) { return c.getAttribute('data-filter'); });
-    function apply(cat) {
-      if (names.indexOf(cat) < 0) cat = 'all';
-      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-filter') === cat)); });
-      cards.forEach(function (card) { card.hidden = cat !== 'all' && card.getAttribute('data-cat') !== cat; });
-    }
-    chips.forEach(function (c) {
-      c.addEventListener('click', function () {
-        var cat = c.getAttribute('data-filter');
-        apply(cat);
-        try { history.replaceState(null, '', cat === 'all' ? location.pathname : '#' + cat); } catch (e) {}
-      });
-    });
-    window.addEventListener('hashchange', function () { apply(location.hash.slice(1)); });
-    apply(location.hash.slice(1));
-
-    /* List or gallery view; the choice is remembered on this device */
-    var page = document.querySelector('main.page');
-    var views = Array.prototype.slice.call(document.querySelectorAll('.view-toggle button'));
-    function setView(v) {
-      if (v !== 'gallery') v = 'list';
-      page.classList.toggle('gallery', v === 'gallery');
-      views.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === v)); });
-      try { localStorage.setItem('favorites-view', v); } catch (e) {}
-    }
-    views.forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); }); });
-    var saved = null;
-    try { saved = localStorage.getItem('favorites-view'); } catch (e) {}
-    setView(saved || 'gallery');   /* gallery is the default view */
-  })();
-</script>
 </body>
 </html>

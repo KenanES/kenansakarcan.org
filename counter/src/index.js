@@ -1,11 +1,13 @@
 /* Visitor counter for kenansakarcan.org.
    POST /hit   - called by the site the first time a browser visits (it remembers in localStorage);
-                 a salted daily hash also stops repeat counts within a day.
+                 a salted daily hash also stops repeat counts within a day, and each
+                 network can add only a few visitors a day.
    GET  /stats - all-time totals: visitors, countries, and cities/states with at least MIN visitors.
    Privacy: no cookies, no IP stored. A visitor is recognized within one day by a salted hash of
-   IP + browser, and those hashes are deleted the next day. Location is Cloudflare's city-level guess. */
+   IP + browser, and those hashes (and one of the network, for the limit) are deleted the next day. Location is Cloudflare's city-level guess. */
 const ORIGINS = ['https://kenansakarcan.org', 'https://www.kenansakarcan.org'];
 const MIN = 1;   /* a city or state is listed once this many people have visited from it */
+const PER_NETWORK = 6;   /* at most this many new visitors a day from one address, so the count can't be pumped up */
 const BOTS = /bot|crawl|spider|slurp|preview|fetch|headless|lighthouse|monitor|curl|wget|python|httpclient/i;
 
 function cors(req) {
@@ -13,12 +15,21 @@ function cors(req) {
   return {
     'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0],
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Vary': 'Origin'
+    'Vary': 'Origin',
+    'X-Content-Type-Options': 'nosniff'
   };
 }
 async function sha(s) {
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(b)].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+
+/* An IPv6 household controls a whole /64, so only the first four groups identify it */
+function network(ip) {
+  if (!ip.includes(':')) return ip;
+  const [a, b] = ip.split('::'), head = a ? a.split(':') : [], tail = b ? b.split(':') : [];
+  const full = b === undefined ? head : [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail];
+  return full.slice(0, 4).map(g => g.replace(/^0+(?=.)/, '')).join(':');
 }
 
 async function hit(req, env) {
@@ -28,9 +39,15 @@ async function hit(req, env) {
   if (!cf.country || cf.country === 'T1') return;   /* unknown or Tor */
   const day = new Date().toISOString().slice(0, 10);
   const ip = req.headers.get('CF-Connecting-IP') || '';
-  const h = await sha(env.SALT + '|' + day + '|' + ip + '|' + ua);
-  const r = await env.DB.prepare('INSERT OR IGNORE INTO seen (day, h) VALUES (?, ?)').bind(day, h).run();
-  if (!r.meta.changes) return;   /* already counted today */
+  if (!ip || !env.SALT) return;
+  const net = await sha(env.SALT + '|' + day + '|' + network(ip));
+  const h = net + '-' + await sha(env.SALT + '|' + day + '|' + ip + '|' + ua);
+  /* One statement, so parallel requests can't slip past the daily limit for a network */
+  const r = await env.DB.prepare(
+    `INSERT OR IGNORE INTO seen (day, h)
+     SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM seen WHERE day = ?1 AND h >= ?3 || '-' AND h < ?3 || '.') < ?4`
+  ).bind(day, h, net, PER_NETWORK).run();
+  if (!r.meta.changes) return;   /* already counted today, or over the limit */
   const lat = cf.latitude ? Math.round(+cf.latitude * 10) / 10 : null;
   const lon = cf.longitude ? Math.round(+cf.longitude * 10) / 10 : null;
   await env.DB.prepare(

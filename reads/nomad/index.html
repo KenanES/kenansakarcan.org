@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' https://kenansakarcan-visits.kenan-sakarcan.workers.dev; frame-src https://igyfoundation.org.uk; base-uri 'none'; form-action 'none'">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/theme.js"></script>
+<script src="reader.js" defer></script>
 <script src="/visits.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nomad Investment Partnership Letters | Kenan Sakarcan</title>
 <meta name="description" content="The collected Nomad Investment Partnership letters by Nick Sleep and Qais Zakaria, with a reader that loads only when you ask.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap">
 <link rel="stylesheet" href="../../pages.css">
 <link rel="stylesheet" href="/theme.css">
 <style>
@@ -60,22 +60,5 @@
     <span>Hosted by the IGY Foundation</span>
   </p>
 </main>
-<script>
-  /* The PDF loads only on request. On a computer it opens in the browser's own viewer inside the
-     page; phones handle embedded PDFs poorly, so there the button opens the PDF directly. */
-  (function () {
-    var PDF = 'https://igyfoundation.org.uk/wp-content/uploads/2021/03/Full_Collection_Nomad_Letters_.pdf';
-    var btn = document.getElementById('read'), box = document.getElementById('viewer');
-    var phone = window.matchMedia('(max-width: 767px), (pointer: coarse)');
-    btn.addEventListener('click', function () {
-      if (phone.matches) { window.open(PDF, '_blank', 'noopener'); return; }
-      var f = document.createElement('iframe');
-      f.src = PDF + '#view=FitH';
-      f.title = 'Nomad Investment Partnership Letters (PDF)';
-      box.replaceChildren(f);
-      box.classList.add('loaded');
-    });
-  })();
-</script>
 </body>
 </html>

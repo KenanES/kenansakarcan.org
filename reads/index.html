@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' https://kenansakarcan-visits.kenan-sakarcan.workers.dev; base-uri 'none'; form-action 'none'">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/theme.js"></script>
+<script src="reads.js" defer></script>
 <script src="/visits.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Reads | Kenan Sakarcan</title>
 <meta name="description" content="Essays, papers and books Kenan Sakarcan recommends.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..600&display=swap">
 <link rel="stylesheet" href="../pages.css">
 <link rel="stylesheet" href="/theme.css">
 </head>
@@ -34,37 +34,16 @@
     <a class="vol paper" data-kind="post" href="https://patrickcollison.com/fast" target="_blank" rel="noopener"><span class="sheet"><b>Fast</b> <i>Patrick Collison</i></span></a>
     <a class="vol paper" data-kind="post" href="https://patrickcollison.com/advice" target="_blank" rel="noopener"><span class="sheet"><b>Advice</b> <i>Patrick Collison</i></span></a>
     <a class="vol paper" data-kind="pdf" href="https://web.stanford.edu/~chadj/IdeaPF.pdf" target="_blank" rel="noopener"><span class="sheet"><b>Are Ideas Getting Harder to Find?</b> <i>Bloom, Jones, Van Reenen &amp; Webb</i></span></a>
-    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/B004H0M8QS" target="_blank" rel="noopener"><img src="covers/great-stagnation.jpg" alt="The Great Stagnation by Tyler Cowen" decoding="async"></a>
-    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/0393307050" target="_blank" rel="noopener"><img src="covers/master-and-commander.jpg" alt="Master and Commander by Patrick O&rsquo;Brian" decoding="async"></a>
-    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/B003P8QDGE" target="_blank" rel="noopener"><img src="covers/merchant-kings.jpg" alt="Merchant Kings by Stephen R. Bown" decoding="async"></a>
-    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/0143109677" target="_blank" rel="noopener"><img src="covers/let-my-people-go-surfing.jpg" alt="Let My People Go Surfing by Yvon Chouinard" decoding="async"></a>
-    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/0143109391" target="_blank" rel="noopener"><img src="covers/barbarian-days.jpg" alt="Barbarian Days by William Finnegan" decoding="async"></a>
-    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/B07W7N3T1N" target="_blank" rel="noopener"><img src="covers/killers-of-the-flower-moon.jpg" alt="Killers of the Flower Moon by David Grann" decoding="async"></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/B004H0M8QS" target="_blank" rel="noopener"><img src="covers/great-stagnation.webp" alt="The Great Stagnation by Tyler Cowen" decoding="async"></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/0393307050" target="_blank" rel="noopener"><img src="covers/master-and-commander.webp" alt="Master and Commander by Patrick O&rsquo;Brian" decoding="async"></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/B003P8QDGE" target="_blank" rel="noopener"><img src="covers/merchant-kings.webp" alt="Merchant Kings by Stephen R. Bown" decoding="async"></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/0143109677" target="_blank" rel="noopener"><img src="covers/let-my-people-go-surfing.webp" alt="Let My People Go Surfing by Yvon Chouinard" decoding="async"></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/0143109391" target="_blank" rel="noopener"><img src="covers/barbarian-days.webp" alt="Barbarian Days by William Finnegan" decoding="async"></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/B07W7N3T1N" target="_blank" rel="noopener"><img src="covers/killers-of-the-flower-moon.webp" alt="Killers of the Flower Moon by David Grann" decoding="async"></a>
     <a class="vol paper" data-kind="book" href="https://www.amazon.com/dp/0963692135" target="_blank" rel="noopener"><span class="sheet"><b>The Smiling Country</b> <i>Sally Portman</i></span></a>
-    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/034553042X" target="_blank" rel="noopener"><img src="covers/secret-race.jpg" alt="The Secret Race by Tyler Hamilton &amp; Daniel Coyle" decoding="async"></a>
+    <a class="vol" data-kind="book" href="https://www.amazon.com/dp/034553042X" target="_blank" rel="noopener"><img src="covers/secret-race.webp" alt="The Secret Race by Tyler Hamilton &amp; Daniel Coyle" decoding="async"></a>
   </div>
   </section>
 </main>
-<script>
-  (function () {
-    var chips = [].slice.call(document.querySelectorAll('.chip'));
-    var vols = [].slice.call(document.querySelectorAll('.vol'));
-    var names = chips.map(function (c) { return c.getAttribute('data-filter'); });
-    function apply(kind) {
-      if (names.indexOf(kind) < 0) kind = 'all';
-      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-filter') === kind)); });
-      vols.forEach(function (v) { v.hidden = kind !== 'all' && v.getAttribute('data-kind') !== kind; });
-    }
-    chips.forEach(function (c) {
-      c.addEventListener('click', function () {
-        var kind = c.getAttribute('data-filter');
-        apply(kind);
-        try { history.replaceState(null, '', kind === 'all' ? location.pathname : '#' + kind); } catch (e) {}
-      });
-    });
-    window.addEventListener('hashchange', function () { apply(location.hash.slice(1)); });
-    apply(location.hash.slice(1));
-  })();
-</script>
 </body>
 </html>
