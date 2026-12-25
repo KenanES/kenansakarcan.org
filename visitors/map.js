@@ -1,16 +1,13 @@
-/* Visitor map and lists. */
+/* Visitor map: every country with a visitor is filled in, deeper for more visitors.
+   Shapes are ready-made SVG paths in world.json (made by build/make-map.mjs). */
 (function () {
   var API = 'https://kenansakarcan-visits.kenan-sakarcan.workers.dev/stats';
-  var GEO = {
-    us: 'vendor/states-albers-10m.json',
-    world: 'vendor/countries-110m.json'
-  };
-  var W = 975, H = 610, NS = 'http://www.w3.org/2000/svg';
+  var NS = 'http://www.w3.org/2000/svg';
   var fmt = new Intl.NumberFormat('en-US');
-  var regionName = (function () { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
-  function country(c) { return (regionName && regionName.of(c)) || c; }
-  var stats = null, cache = {}, view = 'world';
-  var mapEl = document.getElementById('map');
+  var names = (function () { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
+  function country(c) { try { return (names && names.of(c)) || c; } catch (e) { return c; } }
+  function count(n, one, many) { return fmt.format(n) + ' ' + (n === 1 ? one : many); }
+  var mapEl = document.getElementById('map'), total = document.getElementById('total');
 
   function el(tag, attrs, parent) {
     var e = document.createElementNS(NS, tag);
@@ -18,94 +15,62 @@
     if (parent) parent.appendChild(e);
     return e;
   }
-  function msg(text) { mapEl.innerHTML = '<div class="msg"></div>'; mapEl.firstChild.textContent = text; }
-  function geo(v) {
-    if (!cache[v]) cache[v] = fetch(GEO[v]).then(function (r) { return r.json(); });
-    return cache[v];
-  }
 
-  function draw() {
-    if (!stats) return;
-    var v = view;
-    geo(v).then(function (topo) {
-      if (v !== view) return;
-      mapEl.innerHTML = '';
-      var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': v === 'us' ? 'Map of US visitors' : 'World map of visitors' }, mapEl);
-      var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; mapEl.appendChild(tip);
-      var proj, path;
-      if (v === 'us') {
-        proj = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
-        path = d3.geoPath();   /* this file is already projected */
-        var seen = {};
-        stats.regions.forEach(function (r) { if (r.country === 'US') seen[r.region] = r.n; });
-        var max = Math.max.apply(null, [1].concat(Object.values(seen)));
-        topojson.feature(topo, topo.objects.states).features.forEach(function (f) {
-          var n = seen[f.properties.name];
-          var p = el('path', { d: path(f), class: 'state' + (n ? ' has' : '') }, svg);
-          if (n) { p.style.fillOpacity = (0.12 + 0.38 * Math.sqrt(n / max)).toFixed(2); hover(p, f.properties.name, n, tip); }
-        });
-        el('path', { d: path(topojson.mesh(topo, topo.objects.states, function (a, b) { return a !== b; })), class: 'borders' }, svg);
-      } else {
-        proj = d3.geoNaturalEarth1().fitExtent([[8, 8], [W - 8, H - 8]], { type: 'Sphere' });
-        path = d3.geoPath(proj);
-        el('path', { d: path(topojson.feature(topo, topo.objects.land)), class: 'land' }, svg);
-        el('path', { d: path(topojson.mesh(topo, topo.objects.countries, function (a, b) { return a !== b; })), class: 'borders' }, svg);
-      }
-      var cities = stats.cities.filter(function (c) { return v === 'world' || c.country === 'US'; });
-      var cmax = Math.max.apply(null, [1].concat(cities.map(function (c) { return c.n; })));
-      cities.slice().sort(function (a, b) { return b.n - a.n; }).forEach(function (c) {
-        var xy = proj([c.lon, c.lat]);
-        if (!xy) return;
-        var d = el('circle', { cx: xy[0].toFixed(1), cy: xy[1].toFixed(1), r: (3 + 11 * Math.sqrt(c.n / cmax)).toFixed(1), class: 'dot' }, svg);
-        hover(d, c.city + ', ' + (c.country === 'US' ? c.region : country(c.country)), c.n, tip);
-      });
-      if (!cities.length) {
-        var m = document.createElement('div'); m.className = 'msg'; m.style.pointerEvents = 'none';
-        m.textContent = 'No visitors here yet.';
-        mapEl.appendChild(m);
-      }
-    }).catch(function () { msg('The map could not load.'); });
-  }
-
-  function hover(node, label, n, tip) {
-    node.addEventListener('mouseenter', function () {
-      var b = mapEl.getBoundingClientRect(), r = node.getBoundingClientRect();
-      tip.textContent = label + ' · ' + fmt.format(n) + (n === 1 ? ' visitor' : ' visitors');
-      tip.style.left = (r.left + r.width / 2 - b.left) + 'px';
-      tip.style.top = (r.top - b.top) + 'px';
-      tip.hidden = false;
+  function draw(world, s) {
+    var by = {}, max = 1;
+    s.nations.forEach(function (r) { by[r.country] = r.n; max = Math.max(max, r.n); });
+    var svg = el('svg', { viewBox: '0 0 ' + world.w + ' ' + world.h, role: 'img', 'aria-label': 'World map of visitors by country' });
+    var tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true;
+    /* A log scale, so one busy country doesn't wash out the rest */
+    function tint(n) { return Math.round(max === 1 ? 100 : 32 + 68 * Math.log(n) / Math.log(max)) + '%'; }
+    function mark(node, code) {
+      node.setAttribute('class', node.getAttribute('class') + ' has');
+      node.style.setProperty('--t', tint(by[code]));
+      hover(node, country(code) + ' · ' + count(by[code], 'visitor', 'visitors'), tip);
+    }
+    el('path', { d: world.o, class: 'land' }, svg);
+    var small = [];
+    Object.keys(world.c).forEach(function (code) {
+      var c = world.c[code];
+      if (c.d) { var p = el('path', { d: c.d, class: 'land' }, svg); if (by[code]) mark(p, code); }
+      if (c.x !== undefined && by[code]) small.push(code);
     });
-    node.addEventListener('mouseleave', function () { tip.hidden = true; });
+    /* Places too small to see as a shape, such as Singapore, get a dot */
+    small.forEach(function (code) { mark(el('circle', { cx: world.c[code].x, cy: world.c[code].y, r: 4, class: 'land' }, svg), code); });
+    mapEl.replaceChildren(svg, tip);
+  }
+
+  function hover(node, text, tip) {
+    function show() {
+      var b = mapEl.getBoundingClientRect(), r = node.getBoundingClientRect();
+      tip.textContent = text; tip.hidden = false;
+      var half = tip.offsetWidth / 2, x = r.left + r.width / 2 - b.left;
+      tip.style.left = Math.min(Math.max(x, half), b.width - half) + 'px';
+      tip.style.top = Math.max(r.top + Math.min(r.height / 2, 60) - b.top, 34) + 'px';
+    }
+    node.addEventListener('pointerenter', show);
+    node.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') tip.hidden = true; });
   }
 
   function table(id, rows, label) {
-    var box = document.getElementById(id);
-    if (!rows.length) { box.innerHTML = '<p class="empty"></p>'; box.firstChild.textContent = 'None yet.'; return; }
     var t = document.createElement('table'); t.className = 'tbl';
-    rows.slice().sort(function (a, b) { return b.n - a.n; }).slice(0, 15).forEach(function (r) {
-      var tr = t.insertRow(), a = tr.insertCell(), b = tr.insertCell();
-      var l = label(r);
+    rows.slice().sort(function (a, b) { return b.n - a.n; }).slice(0, 10).forEach(function (r) {
+      var tr = t.insertRow(), a = tr.insertCell(), b = tr.insertCell(), l = label(r);
       a.textContent = l[0];
       if (l[1]) { var s = document.createElement('span'); s.className = 'sub'; s.textContent = ', ' + l[1]; a.appendChild(s); }
       b.className = 'n'; b.textContent = fmt.format(r.n);
     });
-    box.appendChild(t);
+    document.getElementById(id).replaceChildren(t);
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
-    b.addEventListener('click', function () {
-      view = b.getAttribute('data-view');
-      document.querySelectorAll('.tabs button').forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
-      draw();
-    });
-  });
-
+  var shapes = fetch('world.json').then(function (r) { return r.json(); });
   fetch(API, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (s) {
-    stats = s;
-    document.getElementById('total').textContent = fmt.format(s.visitors) + (s.visitors === 1 ? ' all-time visitor' : ' all-time visitors') +
-      ' from ' + fmt.format(s.countries) + (s.countries === 1 ? ' country' : ' countries');
-    table('cities', s.cities, function (c) { return [c.city, c.country === 'US' ? c.region : country(c.country)]; });
+    /* You are here, so never fewer than one */
+    total.textContent = [count(s.visitors, 'visitor', 'visitors'), count(s.countries, 'country', 'countries'),
+      fmt.format(Math.max(1, s.here || 0)) + ' here now'].join(' · ');
+    table('cities', s.cities, function (c) { var p = c.country === 'US' ? c.region : country(c.country); return [c.city, p === c.city ? '' : p]; });
     table('regions', s.regions, function (r) { return [r.region, r.country === 'US' ? '' : country(r.country)]; });
-    draw();
-  }).catch(function () { msg('Visitor data could not load.'); document.getElementById('total').textContent = 'Visitors'; });
+    document.getElementById('lists').hidden = false;
+    return shapes.then(function (w) { draw(w, s); });
+  }).catch(function () { total.textContent = 'Visitor data could not load.'; });
 })();

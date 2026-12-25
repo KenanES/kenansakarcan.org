@@ -6,3 +6,5 @@ CREATE TABLE IF NOT EXISTS places (
   lat REAL, lon REAL, n INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (country, region, city)
 );
+-- Who has a page open right now: the same scrambled code and the last time it was heard from.
+CREATE TABLE IF NOT EXISTS live (h TEXT PRIMARY KEY, t INTEGER NOT NULL);

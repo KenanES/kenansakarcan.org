@@ -2,12 +2,14 @@
    POST /hit   - called by the site the first time a browser visits (it remembers in localStorage);
                  a salted daily hash also stops repeat counts within a day, and each
                  network can add only a few visitors a day.
+   POST /here  - sent about once a minute while a page is open, for the "here now" number.
    GET  /stats - all-time totals: visitors, countries, and cities/states with at least MIN visitors.
    Privacy: no cookies, no IP stored. A visitor is recognized within one day by a salted hash of
    IP + browser, and those hashes (and one of the network, for the limit) are deleted the next day. Location is Cloudflare's city-level guess. */
 const ORIGINS = ['https://kenansakarcan.org', 'https://www.kenansakarcan.org'];
 const MIN = 1;   /* a city or state is listed once this many people have visited from it */
 const PER_NETWORK = 6;   /* at most this many new visitors a day from one address, so the count can't be pumped up */
+const HERE = 150;   /* seconds since the last /here for a visitor to count as here now */
 const BOTS = /bot|crawl|spider|slurp|preview|fetch|headless|lighthouse|monitor|curl|wget|python|httpclient/i;
 
 function cors(req) {
@@ -56,16 +58,35 @@ async function hit(req, env) {
   ).bind(cf.country, cf.region || '', cf.city || '', lat, lon).run();
 }
 
+/* Same scrambled daily code as hit(); rows are removed a few minutes after the page closes */
+async function here(req, env) {
+  const ua = req.headers.get('User-Agent') || '', ip = req.headers.get('CF-Connecting-IP') || '';
+  if (!ORIGINS.includes(req.headers.get('Origin')) || !ua || BOTS.test(ua) || !ip || !env.SALT) return;
+  const now = Math.floor(Date.now() / 1000), day = new Date().toISOString().slice(0, 10);
+  const net = await sha(env.SALT + '|' + day + '|' + network(ip));
+  const h = net + '-' + await sha(env.SALT + '|' + day + '|' + ip + '|' + ua);
+  await env.DB.prepare(
+    `INSERT INTO live (h, t) SELECT ?1, ?2
+     WHERE (SELECT COUNT(*) FROM live WHERE h >= ?3 || '-' AND h < ?3 || '.' AND h != ?1) < ?4
+     ON CONFLICT (h) DO UPDATE SET t = ?2`
+  ).bind(h, now, net, PER_NETWORK).run();
+}
+
 async function stats(env) {
-  const [tot, cities, regions] = await env.DB.batch([
+  const cut = Math.floor(Date.now() / 1000) - HERE;
+  const [tot, cities, regions, nations, , live] = await env.DB.batch([
     env.DB.prepare('SELECT COALESCE(SUM(n), 0) AS visitors, COUNT(DISTINCT country) AS countries FROM places'),
     env.DB.prepare(`SELECT city, region, country, lat, lon, n FROM places
                     WHERE city != '' AND lat IS NOT NULL AND n >= ? ORDER BY n DESC LIMIT 300`).bind(MIN),
     env.DB.prepare(`SELECT country, region, SUM(n) AS n FROM places WHERE region != ''
-                    GROUP BY country, region HAVING SUM(n) >= ? ORDER BY n DESC LIMIT 200`).bind(MIN)
+                    GROUP BY country, region HAVING SUM(n) >= ? ORDER BY n DESC LIMIT 200`).bind(MIN),
+    env.DB.prepare('SELECT country, SUM(n) AS n FROM places GROUP BY country ORDER BY n DESC'),
+    env.DB.prepare('DELETE FROM live WHERE t < ?').bind(cut),
+    env.DB.prepare('SELECT COUNT(*) AS n FROM live')
   ]);
   return {
     visitors: tot.results[0].visitors, countries: tot.results[0].countries,
+    here: live.results[0].n, nations: nations.results,
     cities: cities.results, regions: regions.results, min: MIN, updated: new Date().toISOString()
   };
 }
@@ -79,8 +100,12 @@ export default {
       ctx.waitUntil(hit(req, env).catch(() => {}));
       return new Response(null, { status: 204, headers: h });
     }
+    if (url.pathname === '/here' && req.method === 'POST') {
+      ctx.waitUntil(here(req, env).catch(() => {}));
+      return new Response(null, { status: 204, headers: h });
+    }
     if (url.pathname === '/stats' && req.method === 'GET') {
-      const cache = caches.default, key = new Request(url.origin + '/stats?v=2');
+      const cache = caches.default, key = new Request(url.origin + '/stats?v=3');
       let res = await cache.match(key);
       if (!res) {
         res = Response.json(await stats(env), { headers: { 'Cache-Control': 'public, max-age=60' } });

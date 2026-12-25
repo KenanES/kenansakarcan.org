@@ -5,9 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; media-src 'self'; font-src 'self'; connect-src 'self' https://kenansakarcan-visits.kenan-sakarcan.workers.dev; base-uri 'none'; form-action 'none'">
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/theme.js"></script>
-<script src="vendor/d3-array.min.js" defer></script>
-<script src="vendor/d3-geo.min.js" defer></script>
-<script src="vendor/topojson-client.min.js" defer></script>
+<link rel="preload" href="world.json" as="fetch" crossorigin>
 <script src="map.js" defer></script>
 <script src="/visits.js" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -16,39 +14,30 @@
 <link rel="stylesheet" href="../pages.css">
 <link rel="stylesheet" href="/theme.css">
 <style>
-  .page.wide { max-width: calc(760px + 32px); }
-  .summary { display: grid; gap: 4px; }
-  .summary .big { font-size: 20px; line-height: 28px; font-weight: 500; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-  .summary .muted, .note { color: var(--muted); }
-  .note { font-size: 12px; line-height: 18px; margin: 0; }
-  .map-wrap { display: grid; gap: 10px; }
-  .tabs { display: flex; gap: 4px; }
-  .tabs button {
-    font: inherit; color: var(--muted); background: transparent; border: 1px solid var(--line);
-    border-radius: 6px; padding: 3px 10px; cursor: pointer;
-  }
-  .tabs button[aria-selected="true"] { color: var(--fg); background: var(--chip, var(--ph)); border-color: transparent; }
-  .tabs button:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
-  .map { position: relative; aspect-ratio: 975 / 610; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .map svg { width: 100%; height: 100%; display: block; }
-  .map .land, .map .state { fill: var(--ph, #F1F1EF); stroke: var(--bg); stroke-width: .7; }
-  .map .state.has { fill: var(--fg); }
-  .map .borders { fill: none; stroke: var(--bg); stroke-width: .8; }
-  .map .dot { fill: #D2462D; fill-opacity: .7; stroke: var(--bg); stroke-width: 1; }
-  .map .dot:hover { fill-opacity: 1; }
-  .map .msg { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); padding: 16px; text-align: center; }
+  .page.wide { max-width: calc(1040px + 32px); gap: 40px; }
+  .stats { display: grid; gap: 28px; }
+  .total { margin: 0; min-height: 20px; font-variant-numeric: tabular-nums; }
+  /* Empty countries are dark ink; visited ones run from a pale tint to the site's red */
+  .map { --empty: #26241F; --pale: #F6E3DD; --deep: #D2462D; position: relative; aspect-ratio: 2 / 1; }
+  :root[data-theme="dark"] .map { --empty: #5A4B28; --pale: #F6E3DD; --deep: #E2512F; }
+  .map svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .map .land { fill: var(--empty); stroke: var(--edge, var(--bg)); stroke-width: .8; stroke-linejoin: round; }
+  :root[data-theme="dark"] .map { --edge: #2B1F05; }
+  .map .has { fill: color-mix(in srgb, var(--deep) var(--t), var(--pale)); transition: opacity .15s; }
+  .map .has:hover { opacity: .82; }
   .tip {
-    position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 12px;
-    line-height: 16px; padding: 4px 8px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px));
+    position: absolute; pointer-events: none; background: var(--bg); color: var(--fg); font-size: 12px; line-height: 16px;
+    padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; white-space: nowrap; transform: translate(-50%, calc(-100% - 6px));
   }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; gap: 24px; } }
-  .cols h2 { font-size: 14px; font-weight: 500; margin: 0 0 6px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 48px; }
+  .cols[hidden] { display: none; }
+  .cols h2 { font-size: 14px; font-weight: 460; color: var(--muted); margin: 0 0 6px; }
   .tbl { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .tbl td { padding: 5px 0; border-top: 1px solid var(--line); }
   .tbl td.n { text-align: right; color: var(--muted); padding-left: 12px; }
   .tbl .sub { color: var(--muted); }
-  .empty { color: var(--muted); margin: 0; padding-top: 5px; border-top: 1px solid var(--line); }
+  .note { color: var(--muted); font-size: 12px; line-height: 18px; margin: 0; max-width: 560px; }
+  @media (max-width: 560px) { .cols { grid-template-columns: 1fr; } .page.wide { gap: 32px; } .map .land { stroke-width: 1.2; } }
 </style>
 </head>
 <body>
@@ -58,26 +47,17 @@
     <h1>Visitors</h1>
   </header>
 
-  <div class="summary">
-    <div class="big" id="total">&nbsp;</div>
-    <div class="muted" id="since">Counted since December 6, 2026</div>
-  </div>
+  <section class="stats" aria-label="Visitors by country">
+    <p class="total" id="total"></p>
+    <div class="map" id="map"></div>
+  </section>
 
-  <div class="map-wrap">
-    <div class="tabs" role="tablist" aria-label="Map">
-      <button type="button" role="tab" aria-selected="true" data-view="world">World</button>
-      <button type="button" role="tab" aria-selected="false" data-view="us">United States</button>
-    </div>
-    <div class="map" id="map"><div class="msg">Loading map&hellip;</div></div>
-  </div>
-
-  <div class="cols">
+  <div class="cols" id="lists" hidden>
     <section><h2>Cities</h2><div id="cities"></div></section>
     <section><h2>States and regions</h2><div id="regions"></div></section>
   </div>
 
-  <p class="note">Each person is counted once, ever: their browser remembers it has been counted, and no cookies or IP addresses are stored. Location is approximate, from the network.</p>
+  <p class="note">Counted since December 6, 2026. Each person is counted once, ever, and no cookies or IP addresses are stored. Location is approximate, from the network.</p>
 </main>
-
 </body>
 </html>

@@ -13,6 +13,15 @@
       }).catch(function () {});
     } catch (e) {}
   }
+  /* "Here now" on /visitors/: a small signal about once a minute while the page is on screen */
+  function here() {
+    if (document.visibilityState === 'visible') fetch(API + '/here', { method: 'POST', keepalive: true }).catch(function () {});
+  }
+  if (live && window.fetch) {
+    here();
+    setInterval(here, 60000);
+    document.addEventListener('visibilitychange', here);
+  }
   function fill() {
     var el = document.getElementById('visits');
     if (!el || !window.fetch) return;
